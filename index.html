@@ -3,557 +3,857 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>JARVIS - Next-Gen AI Assistant & Software Studio</title>
-    
+    <title>JARVIS — Autonomous AI Ecosystem for Phone &amp; PC</title>
+
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
-    
-    <!-- GSAP for Animations -->
+
+    <!-- GSAP -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
-    
+
     <!-- Lucide Icons -->
     <script src="https://unpkg.com/lucide@latest"></script>
 
     <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
 
     <style>
         :root {
-            --cyan-glow: rgba(6, 182, 212, 0.4);
-            --emerald-glow: rgba(16, 185, 129, 0.4);
+            --bg-void: #050708;
+            --gold: #f5c451;
+            --gold-deep: #d99a26;
+            --emerald: #10b981;
+            --emerald-bright: #34d399;
+            --card-bg: rgba(14, 18, 20, 0.78);
+            --border-subtle: rgba(255, 255, 255, 0.08);
         }
 
+        * { box-sizing: border-box; }
+
         body {
-            font-family: 'Space Grotesk', sans-serif;
-            background-color: #030305;
+            margin: 0;
+            font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+            background-color: var(--bg-void);
             color: #f8fafc;
             overflow-x: hidden;
             -webkit-font-smoothing: antialiased;
+            background-image:
+                radial-gradient(ellipse 65% 50% at 82% 18%, rgba(16, 185, 129, 0.16), transparent 65%),
+                radial-gradient(ellipse 55% 45% at 12% 72%, rgba(245, 196, 81, 0.11), transparent 65%),
+                radial-gradient(ellipse 45% 40% at 50% 0%, rgba(16, 185, 129, 0.07), transparent 60%);
         }
 
-        .mono {
-            font-family: 'JetBrains Mono', monospace;
+        .mono { font-family: 'JetBrains Mono', monospace; }
+
+        /* Subtle Technical Grid Background */
+        .bg-grid {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 0;
+            background-image:
+                linear-gradient(to right, rgba(255, 255, 255, 0.028) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(255, 255, 255, 0.028) 1px, transparent 1px);
+            background-size: 46px 46px;
+            mask-image: radial-gradient(circle at 50% 35%, black 35%, transparent 90%);
         }
-        
-        .glass-nav {
-            background: rgba(3, 3, 5, 0.7);
+
+        .layer { position: relative; z-index: 2; }
+
+        /* Floating Glass Pill Nav */
+        .nav-pill {
+            background: rgba(10, 14, 15, 0.76);
             backdrop-filter: blur(20px);
-            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.09);
+            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.55);
         }
 
-        .glass-card {
-            background: rgba(15, 15, 22, 0.6);
-            backdrop-filter: blur(12px);
-            border: 1px solid rgba(255, 255, 255, 0.08);
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
-            transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+        /* Luxury Text Gradients */
+        .text-gold-emerald {
+            background: linear-gradient(95deg, #f5c451 0%, #eab308 32%, #34d399 78%, #10b981 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
         }
 
-        .glass-card:hover {
-            border-color: rgba(6, 182, 212, 0.4);
-            box-shadow: 0 0 30px rgba(6, 182, 212, 0.15);
+        .brand-grad {
+            background: linear-gradient(90deg, #34d399 0%, #f5c451 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        /* Primary Gold-to-Emerald CTA */
+        .btn-lux {
+            background: linear-gradient(95deg, #f5c451 0%, #e5b73b 38%, #22c55e 100%);
+            color: #06100c;
+            font-weight: 800;
+            transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+            box-shadow: 0 0 28px rgba(245, 196, 81, 0.22), 0 0 28px rgba(16, 185, 129, 0.18);
+        }
+        .btn-lux:hover {
             transform: translateY(-2px);
+            box-shadow: 0 0 36px rgba(245, 196, 81, 0.38), 0 0 36px rgba(16, 185, 129, 0.32);
+            filter: brightness(1.06);
         }
 
-        .gradient-text {
-            background: linear-gradient(135deg, #00f2fe 0%, #4facfe 100%);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
+        .btn-gold-solid {
+            background: linear-gradient(135deg, #f8d46b 0%, #d99a26 100%);
+            color: #090c10;
+            font-weight: 800;
+            transition: all 0.25s ease;
+            box-shadow: 0 0 20px rgba(245, 196, 81, 0.22);
+        }
+        .btn-gold-solid:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 0 30px rgba(245, 196, 81, 0.42);
         }
 
-        .gradient-text-elite {
-            background: linear-gradient(135deg, #fdfc47 0%, #24fe41 100%);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
+        .btn-emerald-gold {
+            background: linear-gradient(95deg, #10b981 0%, #34d399 45%, #f5c451 100%);
+            color: #05110b;
+            font-weight: 800;
+            transition: all 0.25s ease;
+            box-shadow: 0 0 24px rgba(16, 185, 129, 0.28);
+        }
+        .btn-emerald-gold:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 0 34px rgba(16, 185, 129, 0.45);
         }
 
-        /* Interactive Canvas background */
-        #sim-canvas {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100vw;
-            height: 100vh;
-            pointer-events: none;
-            z-index: 1;
+        .btn-dark-glass {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            color: #e2e8f0;
+            transition: all 0.25s ease;
+        }
+        .btn-dark-glass:hover {
+            background: rgba(255, 255, 255, 0.1);
+            border-color: rgba(52, 211, 153, 0.45);
+            color: #fff;
         }
 
-        .content-layer {
+        /* Luxury Glass Cards */
+        .lux-card {
+            background: linear-gradient(180deg, rgba(17, 22, 24, 0.85) 0%, rgba(10, 13, 15, 0.92) 100%);
+            backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.09);
+            box-shadow: 0 18px 45px rgba(0, 0, 0, 0.55);
+            transition: transform 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+        }
+        .lux-card:hover {
+            transform: translateY(-4px);
+            border-color: rgba(245, 196, 81, 0.38);
+            box-shadow: 0 20px 55px rgba(0, 0, 0, 0.65), 0 0 30px rgba(245, 196, 81, 0.1);
+        }
+
+        .lux-card-elite {
+            background: linear-gradient(180deg, rgba(12, 24, 21, 0.88) 0%, rgba(10, 14, 15, 0.94) 100%);
+            backdrop-filter: blur(16px);
+            border: 1px solid rgba(16, 185, 129, 0.45);
+            box-shadow: 0 18px 50px rgba(0, 0, 0, 0.6), 0 0 35px rgba(16, 185, 129, 0.12), inset 0 0 24px rgba(16, 185, 129, 0.05);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        .lux-card-elite:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 22px 60px rgba(0, 0, 0, 0.7), 0 0 45px rgba(16, 185, 129, 0.22);
+        }
+
+        /* 3D Showcase Stage */
+        .stage-wrap {
+            perspective: 1400px;
             position: relative;
-            z-index: 2;
+        }
+        .stage-3d {
+            transform-style: preserve-3d;
+            transition: transform 0.25s ease-out;
         }
 
-        /* Simulated Collaborative Cursors */
-        .sim-cursor {
+        /* Glowing AI Orb */
+        .ai-orb {
+            position: relative;
+            border-radius: 9999px;
+            background: radial-gradient(circle at 38% 35%, #ffffff 0%, #a7f3d0 22%, #10b981 52%, rgba(245, 196, 81, 0.35) 78%, transparent 100%);
+            box-shadow: 0 0 32px rgba(52, 211, 153, 0.85), 0 0 64px rgba(245, 196, 81, 0.35);
+            animation: orbPulse 3.4s ease-in-out infinite;
+        }
+        .ai-orb::before {
+            content: '';
+            position: absolute;
+            inset: -12px;
+            border-radius: 9999px;
+            border: 1.5px solid rgba(245, 196, 81, 0.55);
+            border-top-color: rgba(52, 211, 153, 0.9);
+            border-bottom-color: transparent;
+            animation: spinSlow 6s linear infinite;
+        }
+        .ai-orb::after {
+            content: '';
+            position: absolute;
+            inset: -22px;
+            border-radius: 9999px;
+            border: 1px dashed rgba(52, 211, 153, 0.35);
+            animation: spinRev 11s linear infinite;
+        }
+
+        @keyframes orbPulse {
+            0%, 100% { transform: scale(1); filter: brightness(1); }
+            50% { transform: scale(1.07); filter: brightness(1.18); }
+        }
+        @keyframes spinSlow { to { transform: rotate(360deg); } }
+        @keyframes spinRev { to { transform: rotate(-360deg); } }
+        @keyframes floatSlow {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-9px); }
+        }
+        .float-slow { animation: floatSlow 5.5s ease-in-out infinite; }
+        .float-delay { animation: floatSlow 6.5s ease-in-out 1.2s infinite; }
+
+        /* Voice Waveform Bars */
+        .wave-bar {
+            width: 3px;
+            border-radius: 99px;
+            background: linear-gradient(180deg, #f5c451, #10b981);
+            animation: waveAnim 1.2s ease-in-out infinite alternate;
+        }
+        @keyframes waveAnim {
+            0% { height: 6px; opacity: 0.45; }
+            100% { height: 22px; opacity: 1; }
+        }
+
+        /* Plan Toggle Pills */
+        .plan-pill {
+            padding: 6px 12px;
+            border-radius: 8px;
+            font-size: 11px;
+            font-weight: 700;
+            cursor: pointer;
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            background: rgba(255, 255, 255, 0.04);
+            color: #94a3b8;
+            transition: all 0.2s ease;
+        }
+        .plan-pill.active-gold {
+            background: rgba(245, 196, 81, 0.16);
+            border-color: rgba(245, 196, 81, 0.6);
+            color: #fde68a;
+        }
+        .plan-pill.active-emerald {
+            background: rgba(16, 185, 129, 0.18);
+            border-color: rgba(52, 211, 153, 0.65);
+            color: #a7f3d0;
+        }
+
+        /* Modal */
+        #upiModalBg {
             position: fixed;
+            inset: 0;
             z-index: 9999;
-            pointer-events: none;
-            transition: transform 0.15s ease-out;
-            will-change: transform;
-        }
-
-        ::-webkit-scrollbar {
-            width: 6px;
-        }
-        ::-webkit-scrollbar-track {
-            background: #030305; 
-        }
-        ::-webkit-scrollbar-thumb {
-            background: #1e293b; 
-            border-radius: 3px;
-        }
-
-        details > summary {
-            list-style: none;
-        }
-        details > summary::-webkit-details-marker {
             display: none;
+            align-items: center;
+            justify-content: center;
+            background: rgba(2, 6, 8, 0.88);
+            backdrop-filter: blur(14px);
+            padding: 14px;
+            overflow-y: auto;
+        }
+        #upiModalBg.open { display: flex; }
+
+        .upi-modal {
+            width: min(445px, 96vw);
+            max-height: 94vh;
+            overflow-y: auto;
+            background: linear-gradient(180deg, #0d1416 0%, #070a0c 100%);
+            border: 1px solid rgba(245, 196, 81, 0.45);
+            border-radius: 22px;
+            padding: 22px;
+            box-shadow: 0 0 60px rgba(16, 185, 129, 0.16), 0 0 30px rgba(245, 196, 81, 0.12);
         }
 
-        .btn-buy {
-            background: linear-gradient(135deg, #06b6d4 0%, #3b82f6 100%);
-            transition: all 0.3s ease;
-        }
-        .btn-buy:hover {
-            box-shadow: 0 0 25px rgba(6, 182, 212, 0.5);
-            transform: translateY(-2px);
-        }
+        details > summary { list-style: none; }
+        details > summary::-webkit-details-marker { display: none; }
 
-        .btn-elite {
-            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
-            transition: all 0.3s ease;
-        }
-        .btn-elite:hover {
-            box-shadow: 0 0 25px rgba(16, 185, 129, 0.5);
-            transform: translateY(-2px);
-        }
-
-        .btn-trial {
-            background: linear-gradient(135deg, #f59e0b 0%, #ef4444 100%);
-            transition: all 0.3s ease;
-        }
-        .btn-trial:hover {
-            box-shadow: 0 0 25px rgba(245, 158, 11, 0.5);
-            transform: translateY(-2px);
-        }
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #050708; }
+        ::-webkit-scrollbar-thumb { background: #1e2926; border-radius: 3px; }
     </style>
 </head>
-<body class="selection:bg-cyan-500 selection:text-white relative">
+<body class="selection:bg-emerald-500 selection:text-black">
 
-    <!-- Background Grid Canvas -->
-    <canvas id="sim-canvas"></canvas>
+    <div class="bg-grid"></div>
 
-    <!-- Simulated Multi-User Cursors Containers -->
-    <div id="cursor-container"></div>
-
-    <div class="content-layer">
-        <!-- Global Nav -->
-        <nav class="fixed top-0 w-full z-50 glass-nav transition-all duration-300">
-            <div class="max-w-screen-xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between text-sm font-medium">
-                <a href="#" class="hover:text-cyan-400 transition-colors flex items-center gap-2 font-bold text-base tracking-widest mono">
-                    <i data-lucide="terminal" class="text-cyan-400"></i> JARVISXALI
+    <div class="layer">
+        <!-- FLOATING PILL NAVBAR -->
+        <header class="fixed top-4 left-0 right-0 z-50 px-4">
+            <nav class="nav-pill max-w-6xl mx-auto rounded-2xl px-4 sm:px-6 h-15 py-2.5 flex items-center justify-between">
+                <a href="#overview" class="flex items-center gap-2.5 group">
+                    <div class="w-8 h-8 rounded-lg bg-emerald-500/15 border border-emerald-400/40 flex items-center justify-center shadow-[0_0_15px_rgba(16,185,129,0.3)]">
+                        <i data-lucide="atom" class="w-5 h-5 text-emerald-400 group-hover:rotate-90 transition-transform duration-500"></i>
+                    </div>
+                    <span class="font-extrabold tracking-[0.18em] text-base brand-grad">JARVIS</span>
                 </a>
-                <div class="space-x-8 hidden lg:block text-gray-400 mono text-xs tracking-wider">
-                    <a href="#overview" class="hover:text-cyan-400 transition-colors">01 // SYSTEMS</a>
-                    <a href="#features" class="hover:text-cyan-400 transition-colors">02 // CAPABILITIES</a>
-                    <a href="#pricing" class="hover:text-cyan-400 transition-colors">03 // DEPLOY</a>
-                    <a href="#faq" class="hover:text-cyan-400 transition-colors">04 // FAQ</a>
-                </div>
-                <div class="flex items-center gap-5">
-                    <a href="https://instagram.com/jarvisxali" target="_blank" class="text-gray-400 hover:text-pink-500 transition-colors" title="Instagram">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line></svg>
-                    </a>
-                    <a href="#pricing" class="btn-buy text-white px-5 py-2 rounded-lg transition-all text-xs font-bold mono tracking-wider uppercase shadow-lg">
-                        Initialize
-                    </a>
-                </div>
-            </div>
-        </nav>
 
-        <!-- Hero Section -->
-        <header id="overview" class="relative h-screen flex flex-col items-center justify-center px-4">
-            <div class="hero-text text-center z-10 max-w-5xl opacity-0 translate-y-8">
-                <div class="inline-flex items-center gap-2 mb-6 px-4 py-1.5 rounded-md border border-cyan-500/30 bg-cyan-500/10 text-cyan-400 text-xs font-mono tracking-widest backdrop-blur-md">
-                    <span class="w-2 h-2 rounded-full bg-cyan-400 animate-pulse"></span> 42 AGENTS CONSTRUCTING ENVIRONMENT
+                <div class="hidden md:flex items-center gap-7 text-[11px] mono tracking-widest text-gray-400">
+                    <a href="#overview" class="hover:text-amber-300 transition-colors">01 // OVERVIEW</a>
+                    <a href="#capabilities" class="hover:text-amber-300 transition-colors">02 // CAPABILITIES</a>
+                    <a href="#pricing" class="hover:text-amber-300 transition-colors">03 // PRICING</a>
+                    <a href="#faq" class="hover:text-amber-300 transition-colors">04 // FAQ</a>
                 </div>
-                <h1 class="text-5xl md:text-8xl lg:text-9xl font-black tracking-tighter mb-6 text-white">
-                    Systems that <span class="gradient-text">hold up.</span>
-                </h1>
-                <p class="text-xl md:text-2xl text-gray-300 font-medium mb-6 tracking-tight max-w-3xl mx-auto">
-                    Jarvis designs and builds the technical foundations behind useful software, automated systems, and AI modules that can understand and execute.
-                </p>
-                <div class="flex flex-col sm:flex-row items-center justify-center gap-4 mt-8">
-                    <a href="https://jarvisxali.github.io/trial" target="_blank" class="btn-trial w-full sm:w-auto px-8 py-4 rounded-xl font-bold text-sm tracking-widest mono uppercase flex items-center justify-center gap-3 text-white shadow-lg">
-                        <i data-lucide="play-circle" class="w-4 h-4"></i> TRY JARVIS FOR FREE!!
+
+                <div class="flex items-center gap-3">
+                    <a href="https://instagram.com/jarvisxali" target="_blank" class="hidden sm:flex w-9 h-9 rounded-lg border border-white/10 bg-white/5 items-center justify-center text-gray-400 hover:text-amber-300 hover:border-amber-400/40 transition-all" title="Instagram">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line></svg>
                     </a>
-                    <a href="#pricing" class="btn-buy w-full sm:w-auto px-8 py-4 rounded-xl font-bold text-sm tracking-widest mono uppercase flex items-center justify-center gap-3">
-                        <i data-lucide="zap" class="w-4 h-4"></i> Start a Conversation
-                    </a>
-                    <a href="#features" class="w-full sm:w-auto px-8 py-4 rounded-xl font-bold text-sm tracking-widest mono uppercase border border-gray-800 bg-gray-900/50 hover:bg-gray-800 transition-colors flex items-center justify-center gap-3 text-gray-300">
-                        <i data-lucide="cpu" class="w-4 h-4"></i> Architecture Specs
+                    <a href="#pricing" class="btn-lux px-4 py-2 rounded-xl text-[11px] mono tracking-wider uppercase flex items-center gap-1.5">
+                        INITIALIZE JARVIS <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
                     </a>
                 </div>
-            </div>
+            </nav>
         </header>
 
-        <!-- Detailed Features Grid -->
-        <section id="features" class="py-32 relative px-4 sm:px-6 lg:px-8 max-w-screen-xl mx-auto">
-            <div class="mb-20">
-                <p class="mono text-cyan-400 text-xs tracking-widest mb-2">[CAPABILITIES]</p>
-                <h2 class="text-4xl md:text-6xl font-bold tracking-tight">Proof lives in what we run.</h2>
-            </div>
+        <!-- HERO SECTION (EXACT LUXURY SPLIT LAYOUT) -->
+        <section id="overview" class="pt-28 pb-16 lg:pt-36 lg:pb-20 px-4 sm:px-6 max-w-6xl mx-auto">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-8 items-center">
 
-            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
-                <!-- Pro Version -->
-                <div class="glass-card rounded-2xl p-8 lg:p-12 relative overflow-hidden">
-                    <div class="absolute top-6 right-6 mono text-xs text-gray-600">01 // PRO</div>
-                    <div class="inline-block px-3 py-1 rounded bg-cyan-500/10 text-cyan-400 text-xs font-mono tracking-widest mb-6 border border-cyan-500/20">
-                        SYSTEM MASTERY
+                <!-- Left Copy -->
+                <div class="lg:col-span-6 hero-reveal opacity-0 translate-y-6">
+                    <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-amber-400/35 bg-gradient-to-r from-amber-500/10 to-emerald-500/10 text-[11px] mono tracking-widest mb-6">
+                        <span class="text-amber-400">✦</span>
+                        <span class="text-amber-200">AUTONOMOUS AI ECOSYSTEM</span>
+                        <span class="text-gray-500">•</span>
+                        <span class="text-emerald-400 font-bold">INSTANT UPI</span>
                     </div>
-                    <h3 class="text-3xl font-bold mb-4 text-white">Core Intelligence</h3>
-                    <p class="text-gray-400 mb-8">Seamless OS integration providing digital proxy automation and instant visual inspection.</p>
-                    
-                    <ul class="space-y-6">
-                        <li class="flex items-start gap-4">
-                            <div class="p-2 rounded bg-gray-900 text-cyan-400 shrink-0 border border-gray-800"><i data-lucide="monitor" class="w-5 h-5"></i></div>
-                            <div>
-                                <h4 class="font-bold text-white">Screenshare Analysis</h4>
-                                <p class="text-gray-400 text-sm mt-1">Live visual context processing for debugging, document reading, and immediate UI parsing.</p>
-                            </div>
-                        </li>
-                        <li class="flex items-start gap-4">
-                            <div class="p-2 rounded bg-gray-900 text-cyan-400 shrink-0 border border-gray-800"><i data-lucide="message-square" class="w-5 h-5"></i></div>
-                            <div>
-                                <h4 class="font-bold text-white">WhatsApp Automation</h4>
-                                <p class="text-gray-400 text-sm mt-1">Autonomous conversational management responding naturally to incoming messaging threads.</p>
-                            </div>
-                        </li>
-                    </ul>
-                </div>
 
-                <!-- Elite Version -->
-                <div class="glass-card rounded-2xl p-8 lg:p-12 relative overflow-hidden border-emerald-500/30">
-                    <div class="absolute top-6 right-6 mono text-xs text-emerald-600">02 // ELITE</div>
-                    <div class="inline-block px-3 py-1 rounded bg-emerald-500/10 text-emerald-400 text-xs font-mono tracking-widest mb-6 border border-emerald-500/20">
-                        AUTONOMOUS EVOLUTION
+                    <h1 class="text-5xl sm:text-6xl lg:text-[68px] font-extrabold tracking-tight leading-[1.03] mb-5">
+                        <span class="text-white block">Systems that</span>
+                        <span class="text-gold-emerald block">hold up.</span>
+                    </h1>
+
+                    <p class="text-gray-400 text-base sm:text-lg leading-relaxed max-w-xl mb-8">
+                        The technical foundation for autonomous software, automated workflows, and AI companion intelligence. Seamless OS integration for <span class="text-gray-200 font-semibold">Phone &amp; PC</span>.
+                    </p>
+
+                    <div class="flex flex-wrap items-center gap-3.5 mb-7">
+                        <a href="#pricing" class="btn-lux px-6 py-3.5 rounded-xl text-xs sm:text-sm mono tracking-wider uppercase flex items-center gap-2.5">
+                            GET JARVIS • PAY VIA UPI
+                            <span class="px-1.5 py-0.5 rounded bg-black/20 text-[10px] font-black">UPI ⚡</span>
+                        </a>
+                        <a href="https://jarvisxali.github.io/trial" target="_blank" class="btn-dark-glass px-6 py-3.5 rounded-xl text-xs sm:text-sm mono font-bold tracking-wider uppercase flex items-center gap-2">
+                            <i data-lucide="play" class="w-4 h-4 text-emerald-400 fill-emerald-400"></i> TRY FREE TRIAL
+                        </a>
                     </div>
-                    <h3 class="text-3xl font-bold mb-4 gradient-text-elite">Self-Coding Engine</h3>
-                    <p class="text-gray-300 mb-8">Everything in Pro, upgraded with dynamic runtime code generation and software expansion.</p>
-                    
-                    <ul class="space-y-6">
-                        <li class="flex items-start gap-4">
-                            <div class="p-2 rounded bg-emerald-950/50 text-emerald-400 shrink-0 border border-emerald-500/20"><i data-lucide="code" class="w-5 h-5"></i></div>
-                            <div>
-                                <h4 class="font-bold text-white">Dynamic Self-Coding</h4>
-                                <p class="text-gray-400 text-sm mt-1">Request custom tools verbally; Elite builds, compiles, and runs the script instantly.</p>
-                            </div>
-                        </li>
-                        <li class="flex items-start gap-4">
-                            <div class="p-2 rounded bg-emerald-950/50 text-emerald-400 shrink-0 border border-emerald-500/20"><i data-lucide="cpu" class="w-5 h-5"></i></div>
-                            <div>
-                                <h4 class="font-bold text-white">Infinite Modularity</h4>
-                                <p class="text-gray-400 text-sm mt-1">Full access to recursive script execution and priority feature rollouts.</p>
-                            </div>
-                        </li>
-                    </ul>
-                </div>
-            </div>
-        </section>
 
-        <!-- Pricing Section -->
-        <section id="pricing" class="py-32 relative px-4 sm:px-6 lg:px-8 max-w-screen-xl mx-auto">
-            <div class="text-center mb-16">
-                <p class="mono text-cyan-400 text-xs tracking-widest mb-2">[LICENSING & PRICING]</p>
-                <h2 class="text-4xl md:text-6xl font-bold tracking-tight mb-8">Choose Your Platform.</h2>
-                
-                <div class="inline-flex bg-gray-900/80 rounded-xl p-1.5 border border-gray-800 backdrop-blur-md">
-                    <button id="btn-phone" onclick="switchTab('phone')" class="px-8 py-3 rounded-lg text-xs font-mono font-bold bg-cyan-500 text-black transition-all shadow-lg">PHONE EDITION</button>
-                    <button id="btn-pc" onclick="switchTab('pc')" class="px-8 py-3 rounded-lg text-xs font-mono font-bold text-gray-400 hover:text-white transition-all">PC EDITION</button>
-                </div>
-            </div>
-
-            <!-- Phone Pricing Cards -->
-            <div id="pricing-phone" class="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-5xl mx-auto">
-                <div class="glass-card rounded-2xl p-8 flex flex-col justify-between">
-                    <div>
-                        <div class="flex justify-between items-start mb-6">
-                            <div>
-                                <h3 class="text-2xl font-bold text-white">Phone: PRO</h3>
-                                <p class="text-gray-400 text-sm mt-1">Essential Android system control</p>
-                            </div>
-                            <a href="pro(phone)/index.html" target="_blank" class="text-xs mono text-cyan-400 border border-cyan-500/30 px-3 py-1.5 rounded bg-cyan-500/10 hover:bg-cyan-500/20 transition-all">Preview UI</a>
-                        </div>
-                    </div>
-                    <div class="space-y-4 mt-8">
-                        <div class="bg-black/40 p-4 rounded-xl border border-gray-800 flex items-center justify-between">
-                            <div>
-                                <p class="text-white font-bold text-lg">₹350 <span class="text-xs text-cyan-400 font-mono">(-200 Diwali Offer)</span></p>
-                                <p class="text-xs text-gray-500 mono">1 Year Plan</p>
-                            </div>
-                            <a href="https://wa.me/917520408493?text=Hi!%20I%20want%20to%20buy%20Phone%20Jarvis%20Pro%20-%201%20Year%20for%20%E2%82%B9350." target="_blank" class="px-4 py-2 bg-gray-800 hover:bg-gray-700 text-white rounded-lg text-xs mono font-bold">BUY 1-YR</a>
-                        </div>
-                        <div class="bg-cyan-950/30 p-4 rounded-xl border border-cyan-500/30 flex items-center justify-between">
-                            <div>
-                                <p class="text-cyan-400 font-bold text-lg">₹700 <span class="text-xs text-cyan-300 font-mono">(-300 Diwali Offer)</span></p>
-                                <p class="text-xs text-cyan-600 mono">Lifetime Access</p>
-                            </div>
-                            <a href="https://wa.me/917520408493?text=Hi!%20I%20want%20to%20buy%20Phone%20Jarvis%20Pro%20-%20Lifetime%20for%20%E2%82%B9700." target="_blank" class="px-4 py-2 btn-buy text-white rounded-lg text-xs mono font-bold">BUY LIFETIME</a>
-                        </div>
+                    <div class="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-gray-400">
+                        <span class="flex items-center gap-1.5"><i data-lucide="zap" class="w-3.5 h-3.5 text-amber-400"></i> Instant Activation</span>
+                        <span class="flex items-center gap-1.5"><i data-lucide="key-round" class="w-3.5 h-3.5 text-amber-400"></i> Access Key via WhatsApp</span>
+                        <span class="flex items-center gap-1.5"><i data-lucide="smartphone" class="w-3.5 h-3.5 text-emerald-400"></i> Android &amp; Windows Support</span>
                     </div>
                 </div>
 
-                <div class="glass-card rounded-2xl p-8 flex flex-col justify-between border-emerald-500/30 relative">
-                    <div class="absolute -top-3 right-6 bg-emerald-500 text-black px-3 py-0.5 rounded text-[10px] font-mono font-black tracking-widest shadow-lg">RECOMMENDED</div>
-                    <div>
-                        <div class="flex justify-between items-start mb-6">
-                            <div>
-                                <h3 class="text-2xl font-bold text-white">Phone: ELITE</h3>
-                                <p class="text-gray-400 text-sm mt-1">Autonomous self-coding intelligence</p>
-                            </div>
-                            <a href="elite(phone)/orb.html" target="_blank" class="text-xs mono text-emerald-400 border border-emerald-500/30 px-3 py-1.5 rounded bg-emerald-500/10 hover:bg-emerald-500/20 transition-all">Preview UI</a>
-                        </div>
-                    </div>
-                    <div class="space-y-4 mt-8">
-                        <div class="bg-black/40 p-4 rounded-xl border border-gray-800 flex items-center justify-between">
-                            <div>
-                                <p class="text-white font-bold text-lg">₹650 <span class="text-xs text-emerald-400 font-mono">(-500 Diwali Offer)</span></p>
-                                <p class="text-xs text-gray-500 mono">1 Year Plan</p>
-                            </div>
-                            <a href="https://wa.me/917520408493?text=Hi!%20I%20want%20to%20buy%20Phone%20Jarvis%20Elite%20-%201%20Year%20for%20%E2%82%B9650." target="_blank" class="px-4 py-2 bg-gray-800 hover:bg-gray-700 text-white rounded-lg text-xs mono font-bold">BUY 1-YR</a>
-                        </div>
-                        <div class="bg-emerald-950/30 p-4 rounded-xl border border-emerald-500/30 flex items-center justify-between">
-                            <div>
-                                <p class="text-emerald-400 font-bold text-lg">₹1200 <span class="text-xs text-emerald-300 font-mono">(-700 Diwali Offer)</span></p>
-                                <p class="text-xs text-emerald-600 mono">Lifetime Access</p>
-                            </div>
-                            <a href="https://wa.me/917520408493?text=Hi!%20I%20want%20to%20buy%20Phone%20Jarvis%20Elite%20-%20Lifetime%20for%20%E2%82%B91200." target="_blank" class="px-4 py-2 btn-elite text-white rounded-lg text-xs mono font-bold">BUY LIFETIME</a>
-                        </div>
-                    </div>
-                </div>
-            </div>
+                <!-- Right Interactive 3D Floating Laptop + Smartphone Showcase -->
+                <div class="lg:col-span-6 stage-wrap hero-reveal opacity-0 translate-y-6">
+                    <!-- Ambient Glow Behind Devices -->
+                    <div class="absolute inset-0 bg-gradient-to-tr from-amber-500/15 via-emerald-500/20 to-transparent blur-3xl rounded-full pointer-events-none"></div>
 
-            <!-- PC Pricing Cards -->
-            <div id="pricing-pc" class="hidden grid-cols-1 md:grid-cols-2 gap-8 max-w-5xl mx-auto">
-                <div class="glass-card rounded-2xl p-8 flex flex-col justify-between">
-                    <div>
-                        <h3 class="text-2xl font-bold text-white mb-2">PC: PRO</h3>
-                        <p class="text-gray-400 text-sm mb-6">Complete desktop workspace integration</p>
-                    </div>
-                    <div class="space-y-4">
-                        <div class="bg-black/40 p-4 rounded-xl border border-gray-800 flex items-center justify-between">
-                            <div>
-                                <p class="text-white font-bold text-lg">₹800 <span class="text-xs text-cyan-400 font-mono">(-400 Offer)</span></p>
-                                <p class="text-xs text-gray-500 mono">1 Year Plan</p>
+                    <div id="heroStage3D" class="stage-3d relative mx-auto max-w-[540px] py-6">
+                        <!-- Floating Laptop Mockup -->
+                        <div class="ml-auto w-[86%] rounded-2xl border border-white/15 bg-[#0a0f11]/95 shadow-[0_28px_70px_rgba(0,0,0,0.85)] overflow-hidden relative" style="transform: rotateY(-10deg) rotateX(6deg);">
+                            <!-- Laptop Top Bar -->
+                            <div class="h-7 bg-white/[0.04] border-b border-white/10 px-3 flex items-center justify-between">
+                                <div class="flex items-center gap-1.5">
+                                    <span class="w-2.5 h-2.5 rounded-full bg-red-500/70"></span>
+                                    <span class="w-2.5 h-2.5 rounded-full bg-amber-400/70"></span>
+                                    <span class="w-2.5 h-2.5 rounded-full bg-emerald-400/70"></span>
+                                </div>
+                                <span class="text-[9px] mono text-emerald-300/80 tracking-widest">JARVIS CORE // WINDOWS HUD</span>
+                                <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
                             </div>
-                            <a href="https://wa.me/917520408493?text=Hi!%20I%20want%20to%20buy%20PC%20Jarvis%20Pro%20-%201%20Year%20for%20%E2%82%B9800." target="_blank" class="px-4 py-2 bg-gray-800 hover:bg-gray-700 text-white rounded-lg text-xs mono font-bold">BUY 1-YR</a>
-                        </div>
-                        <div class="bg-cyan-950/30 p-4 rounded-xl border border-cyan-500/30 flex items-center justify-between">
-                            <div>
-                                <p class="text-cyan-400 font-bold text-lg">₹1500 <span class="text-xs text-cyan-300 font-mono">(-500 Offer)</span></p>
-                                <p class="text-xs text-cyan-600 mono">Lifetime Access</p>
-                            </div>
-                            <a href="https://wa.me/917520408493?text=Hi!%20I%20want%20to%20buy%20PC%20Jarvis%20Pro%20-%20Lifetime%20for%20%E2%82%B91500." target="_blank" class="px-4 py-2 btn-buy text-white rounded-lg text-xs mono font-bold">BUY LIFETIME</a>
-                        </div>
-                    </div>
-                </div>
 
-                <div class="glass-card rounded-2xl p-8 flex flex-col justify-between border-emerald-500/30 relative">
-                    <div class="absolute -top-3 right-6 bg-emerald-500 text-black px-3 py-0.5 rounded text-[10px] font-mono font-black tracking-widest shadow-lg">ULTIMATE</div>
-                    <div>
-                        <h3 class="text-2xl font-bold text-white mb-2">PC: ELITE</h3>
-                        <p class="text-gray-400 text-sm mb-6">Unrestricted terminal control and self-scripting</p>
-                    </div>
-                    <div class="space-y-4">
-                        <div class="bg-black/40 p-4 rounded-xl border border-gray-800 flex items-center justify-between">
-                            <div>
-                                <p class="text-white font-bold text-lg">₹1200 <span class="text-xs text-emerald-400 font-mono">(-400 Offer)</span></p>
-                                <p class="text-xs text-gray-500 mono">1 Year Plan</p>
+                            <!-- Laptop Screen Content -->
+                            <div class="p-4 sm:p-5 relative min-h-[250px] flex flex-col justify-between bg-[radial-gradient(circle_at_50%_42%,rgba(16,185,129,0.2),rgba(6,9,10,0.98)_70%)]">
+                                <!-- Top Mini Telemetry Cards -->
+                                <div class="flex items-start justify-between gap-2">
+                                    <div class="rounded-lg bg-black/55 border border-amber-400/25 px-2.5 py-1.5 text-[10px] mono">
+                                        <div class="text-amber-300 font-bold">CPU / VISION</div>
+                                        <div class="text-emerald-400">99.4% SYNC</div>
+                                    </div>
+                                    <div class="rounded-lg bg-black/55 border border-emerald-400/25 px-2.5 py-1.5 text-[10px] mono text-right">
+                                        <div class="text-emerald-300 font-bold">SELF-CODING</div>
+                                        <div class="text-gray-300">READY // v2.4</div>
+                                    </div>
+                                </div>
+
+                                <!-- Center Glowing Core Orb -->
+                                <div class="my-5 flex items-center justify-center">
+                                    <div class="ai-orb w-20 h-20"></div>
+                                </div>
+
+                                <!-- Bottom Waveform & Terminal Strip -->
+                                <div class="grid grid-cols-2 gap-2.5">
+                                    <div class="rounded-lg bg-black/60 border border-white/10 p-2.5">
+                                        <div class="text-[9px] mono text-gray-400 mb-1.5">VOICE ENGINE</div>
+                                        <div class="flex items-end gap-1 h-6">
+                                            <span class="wave-bar" style="animation-delay:0.0s"></span>
+                                            <span class="wave-bar" style="animation-delay:0.15s"></span>
+                                            <span class="wave-bar" style="animation-delay:0.3s"></span>
+                                            <span class="wave-bar" style="animation-delay:0.45s"></span>
+                                            <span class="wave-bar" style="animation-delay:0.2s"></span>
+                                            <span class="wave-bar" style="animation-delay:0.55s"></span>
+                                            <span class="wave-bar" style="animation-delay:0.1s"></span>
+                                            <span class="wave-bar" style="animation-delay:0.35s"></span>
+                                        </div>
+                                    </div>
+                                    <div class="rounded-lg bg-black/60 border border-white/10 p-2.5 mono text-[9px] text-emerald-300 leading-tight">
+                                        <div class="text-amber-300">&gt; jarvis.exec()</div>
+                                        <div>✓ WhatsApp Sync</div>
+                                        <div>✓ Screen Vision</div>
+                                    </div>
+                                </div>
                             </div>
-                            <a href="https://wa.me/917520408493?text=Hi!%20I%20want%20to%20buy%20PC%20Jarvis%20Elite%20-%201%20Year%20for%20%E2%82%B91200." target="_blank" class="px-4 py-2 bg-gray-800 hover:bg-gray-700 text-white rounded-lg text-xs mono font-bold">BUY 1-YR</a>
+
+                            <!-- Laptop Metallic Base Lip -->
+                            <div class="h-2.5 bg-gradient-to-r from-gray-700 via-gray-400 to-gray-700 opacity-85"></div>
                         </div>
-                        <div class="bg-emerald-950/30 p-4 rounded-xl border border-emerald-500/30 flex items-center justify-between">
-                            <div>
-                                <p class="text-cyan-400 font-bold text-lg">₹2500 <span class="text-xs text-emerald-300 font-mono">(-600 Offer)</span></p>
-                                <p class="text-xs text-emerald-600 mono">Lifetime Access</p>
+
+                        <!-- Floating Smartphone Mockup (Overlapping Bottom-Left) -->
+                        <div class="float-slow absolute -bottom-2 left-0 sm:left-2 w-[36%] min-w-[142px] max-w-[178px] rounded-[26px] border-2 border-amber-200/30 bg-[#080d0e] p-2 shadow-[0_24px_60px_rgba(0,0,0,0.9),0_0_30px_rgba(245,196,81,0.16)]" style="transform: rotate(-7deg);">
+                            <div class="rounded-[18px] bg-[radial-gradient(circle_at_50%_40%,rgba(245,196,81,0.22),rgba(6,10,11,0.98)_72%)] p-3 flex flex-col items-center justify-between min-h-[220px] border border-white/10">
+                                <div class="w-12 h-1.5 rounded-full bg-white/15"></div>
+                                <div class="text-center my-2">
+                                    <div class="text-[9px] mono text-amber-300 tracking-widest mb-3">JARVIS MOBILE</div>
+                                    <div class="ai-orb w-14 h-14 mx-auto"></div>
+                                </div>
+                                <div class="w-full space-y-1.5">
+                                    <div class="rounded-lg bg-emerald-500/15 border border-emerald-400/35 px-2 py-1 text-[9px] mono text-emerald-300 text-center">
+                                        ● LISTENING
+                                    </div>
+                                    <div class="flex justify-around pt-1 text-gray-400">
+                                        <span class="w-5 h-5 rounded-md bg-emerald-500/20 flex items-center justify-center text-[10px]">📞</span>
+                                        <span class="w-5 h-5 rounded-md bg-amber-500/20 flex items-center justify-center text-[10px]">💬</span>
+                                        <span class="w-5 h-5 rounded-md bg-cyan-500/20 flex items-center justify-center text-[10px]">⚡</span>
+                                    </div>
+                                </div>
                             </div>
-                            <a href="https://wa.me/917520408493?text=Hi!%20I%20want%20to%20buy%20PC%20Jarvis%20Elite%20-%20Lifetime%20for%20%E2%82%B92500." target="_blank" class="px-4 py-2 btn-elite text-white rounded-lg text-xs mono font-bold">BUY LIFETIME</a>
+                        </div>
+
+                        <!-- Floating Glass Pill Badge -->
+                        <div class="float-delay hidden sm:flex absolute -top-1 right-2 rounded-xl bg-[#0b1213]/90 border border-emerald-400/35 px-3 py-2 items-center gap-2 shadow-xl backdrop-blur-md">
+                            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+                            <span class="text-[10px] mono text-emerald-200 font-bold">ELITE ENGINE LIVE</span>
                         </div>
                     </div>
                 </div>
             </div>
         </section>
 
-        <!-- FAQ Section -->
-        <section id="faq" class="py-32 border-t border-gray-900 px-4 max-w-3xl mx-auto">
-            <p class="mono text-cyan-400 text-xs tracking-widest text-center mb-2">[SUPPORT & Q&A]</p>
-            <h2 class="text-3xl md:text-5xl font-bold tracking-tight mb-16 text-center">Frequently Asked Questions</h2>
-            
-            <div class="space-y-4">
-                <details class="group glass-card p-6 rounded-xl cursor-pointer">
-                    <summary class="flex justify-between items-center font-bold text-base outline-none">
-                        <span>How does Elite self-coding work?</span>
-                        <span class="transition group-open:rotate-180 text-cyan-400"><i data-lucide="chevron-down"></i></span>
+        <!-- PRICING SECTION (DIRECTLY VISIBLE, LUXURY GOLD & EMERALD CARDS) -->
+        <section id="pricing" class="py-16 lg:py-24 px-4 sm:px-6 max-w-6xl mx-auto">
+            <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
+                <div>
+                    <p class="mono text-[11px] tracking-[0.2em] text-amber-400/90 mb-2">[ LICENSING &amp; INSTANT ACCESS ]</p>
+                    <h2 class="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-white">Choose Your Edition</h2>
+                </div>
+
+                <!-- Platform Switcher -->
+                <div class="inline-flex p-1.5 rounded-xl bg-white/[0.04] border border-white/10 self-start md:self-auto">
+                    <button id="tabPhone" onclick="switchPlatform('phone')" class="px-5 py-2.5 rounded-lg text-xs mono font-bold bg-gradient-to-r from-amber-400 to-emerald-400 text-black shadow-lg transition-all">
+                        📱 PHONE EDITION
+                    </button>
+                    <button id="tabPc" onclick="switchPlatform('pc')" class="px-5 py-2.5 rounded-lg text-xs mono font-bold text-gray-400 hover:text-white transition-all">
+                        💻 PC EDITION
+                    </button>
+                </div>
+            </div>
+
+            <!-- Pricing Cards Grid -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 lg:gap-8">
+
+                <!-- PRO EDITION CARD -->
+                <div class="lux-card rounded-2xl p-7 sm:p-8 flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-start justify-between gap-3 mb-2">
+                            <div>
+                                <h3 id="proTitle" class="text-xl font-extrabold tracking-wide text-amber-300">PRO EDITION</h3>
+                                <p id="proDesc" class="text-xs sm:text-sm text-gray-400 mt-1">Essential AI assistant &amp; Android OS control</p>
+                            </div>
+                            <a id="proPreviewBtn" href="pro(phone)/index.html" target="_blank" class="text-[11px] mono px-2.5 py-1 rounded-lg border border-amber-400/30 bg-amber-400/10 text-amber-300 hover:bg-amber-400/20 transition-all shrink-0">
+                                Preview UI
+                            </a>
+                        </div>
+
+                        <!-- Dynamic Price Line -->
+                        <div class="flex items-baseline flex-wrap gap-x-4 gap-y-2 my-6 pb-5 border-b border-white/10">
+                            <div>
+                                <span id="proPrice1" class="text-3xl sm:text-4xl font-extrabold text-white">₹350</span>
+                                <span class="text-xs text-gray-400 mono">/ 1 Year</span>
+                            </div>
+                            <span class="text-amber-400">•</span>
+                            <div>
+                                <span id="proPriceLife" class="text-2xl sm:text-3xl font-extrabold text-amber-300">₹700</span>
+                                <span class="text-xs text-gray-400 mono">/ Lifetime</span>
+                            </div>
+                        </div>
+
+                        <!-- Plan Selector inside card -->
+                        <div class="flex items-center gap-2 mb-6">
+                            <span class="text-[11px] mono text-gray-400 mr-1">PLAN:</span>
+                            <button id="proPlan1Btn" onclick="selectPlan('pro','1year')" class="plan-pill active-gold">1 Year</button>
+                            <button id="proPlanLifeBtn" onclick="selectPlan('pro','lifetime')" class="plan-pill">Lifetime (Best Value)</button>
+                        </div>
+
+                        <ul class="space-y-3 text-sm text-gray-300 mb-8">
+                            <li class="flex items-center gap-2.5"><i data-lucide="check-circle-2" class="w-4 h-4 text-amber-400 shrink-0"></i> Live Screen Vision &amp; Analysis</li>
+                            <li class="flex items-center gap-2.5"><i data-lucide="check-circle-2" class="w-4 h-4 text-amber-400 shrink-0"></i> WhatsApp &amp; Call Automation</li>
+                            <li class="flex items-center gap-2.5"><i data-lucide="check-circle-2" class="w-4 h-4 text-amber-400 shrink-0"></i> Core OS Proxy &amp; Voice Assistant</li>
+                            <li class="flex items-center gap-2.5"><i data-lucide="check-circle-2" class="w-4 h-4 text-amber-400 shrink-0"></i> Fast Access Key Delivery on WhatsApp</li>
+                        </ul>
+                    </div>
+
+                    <button onclick="openCheckout('pro')" class="btn-gold-solid w-full py-3.5 rounded-xl text-xs sm:text-sm mono tracking-wider uppercase flex items-center justify-center gap-2">
+                        <span id="proPayBtnTxt">PAY ₹350 WITH UPI</span> <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                    </button>
+                </div>
+
+                <!-- ELITE EDITION CARD -->
+                <div class="lux-card-elite rounded-2xl p-7 sm:p-8 flex flex-col justify-between relative">
+                    <div>
+                        <div class="flex items-start justify-between gap-3 mb-2">
+                            <div>
+                                <h3 id="eliteTitle" class="text-xl font-extrabold tracking-wide text-emerald-400">ELITE EDITION</h3>
+                                <p id="eliteDesc" class="text-xs sm:text-sm text-gray-300 mt-1">Autonomous self-coding &amp; recursive automation</p>
+                            </div>
+                            <span class="px-2.5 py-1 rounded-full text-[10px] mono font-extrabold tracking-wider bg-gradient-to-r from-emerald-400 to-amber-300 text-black shrink-0 shadow-lg">
+                                MOST POPULAR
+                            </span>
+                        </div>
+
+                        <!-- Dynamic Price Line -->
+                        <div class="flex items-baseline flex-wrap gap-x-4 gap-y-2 my-6 pb-5 border-b border-emerald-400/20">
+                            <div>
+                                <span id="elitePrice1" class="text-3xl sm:text-4xl font-extrabold text-white">₹650</span>
+                                <span class="text-xs text-gray-400 mono">/ 1 Year</span>
+                            </div>
+                            <span class="text-emerald-400">•</span>
+                            <div>
+                                <span id="elitePriceLife" class="text-2xl sm:text-3xl font-extrabold text-emerald-400">₹1200</span>
+                                <span class="text-xs text-gray-400 mono">/ Lifetime</span>
+                            </div>
+                        </div>
+
+                        <!-- Plan Selector inside card -->
+                        <div class="flex items-center justify-between flex-wrap gap-2 mb-6">
+                            <div class="flex items-center gap-2">
+                                <span class="text-[11px] mono text-gray-400 mr-1">PLAN:</span>
+                                <button id="elitePlan1Btn" onclick="selectPlan('elite','1year')" class="plan-pill">1 Year</button>
+                                <button id="elitePlanLifeBtn" onclick="selectPlan('elite','lifetime')" class="plan-pill active-emerald">Lifetime (Recommended)</button>
+                            </div>
+                            <a id="elitePreviewBtn" href="elite(phone)/orb.html" target="_blank" class="text-[11px] mono text-emerald-300 underline underline-offset-4 hover:text-amber-300">
+                                Preview UI
+                            </a>
+                        </div>
+
+                        <ul class="space-y-3 text-sm text-gray-200 mb-8">
+                            <li class="flex items-center gap-2.5"><i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400 shrink-0"></i> Everything in Pro + Full Self-Coding Engine</li>
+                            <li class="flex items-center gap-2.5"><i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400 shrink-0"></i> Runtime Tool Generation &amp; Execution</li>
+                            <li class="flex items-center gap-2.5"><i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400 shrink-0"></i> Recursive Workflow &amp; Remote Automation</li>
+                            <li class="flex items-center gap-2.5"><i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400 shrink-0"></i> Priority Updates &amp; VIP WhatsApp Support</li>
+                        </ul>
+                    </div>
+
+                    <button onclick="openCheckout('elite')" class="btn-emerald-gold w-full py-3.5 rounded-xl text-xs sm:text-sm mono tracking-wider uppercase flex items-center justify-center gap-2">
+                        <span id="elitePayBtnTxt">PAY ₹1200 WITH UPI</span> <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- CAPABILITIES BENTO SECTION -->
+        <section id="capabilities" class="py-16 px-4 sm:px-6 max-w-6xl mx-auto border-t border-white/5">
+            <div class="mb-10">
+                <p class="mono text-[11px] tracking-[0.2em] text-emerald-400 mb-2">[ CORE CAPABILITIES ]</p>
+                <h2 class="text-3xl sm:text-4xl font-extrabold text-white">Engineered for Real Execution.</h2>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+                <div class="lux-card rounded-2xl p-6">
+                    <div class="w-10 h-10 rounded-xl bg-amber-400/15 border border-amber-400/30 flex items-center justify-center text-amber-300 mb-4">
+                        <i data-lucide="eye" class="w-5 h-5"></i>
+                    </div>
+                    <h4 class="font-bold text-white text-lg mb-2">Live Screen Vision</h4>
+                    <p class="text-sm text-gray-400 leading-relaxed">Reads your screen in real time to debug errors, summarize documents, and navigate apps effortlessly.</p>
+                </div>
+                <div class="lux-card rounded-2xl p-6">
+                    <div class="w-10 h-10 rounded-xl bg-emerald-400/15 border border-emerald-400/30 flex items-center justify-center text-emerald-300 mb-4">
+                        <i data-lucide="phone-call" class="w-5 h-5"></i>
+                    </div>
+                    <h4 class="font-bold text-white text-lg mb-2">WhatsApp &amp; Call Control</h4>
+                    <p class="text-sm text-gray-400 leading-relaxed">Answer or cut calls hands-free and automate WhatsApp replies naturally using your voice.</p>
+                </div>
+                <div class="lux-card rounded-2xl p-6">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-400/20 to-emerald-400/20 border border-emerald-400/30 flex items-center justify-center text-emerald-300 mb-4">
+                        <i data-lucide="code-2" class="w-5 h-5"></i>
+                    </div>
+                    <h4 class="font-bold text-white text-lg mb-2">Dynamic Self-Coding</h4>
+                    <p class="text-sm text-gray-400 leading-relaxed">Ask for a new workflow verbally — Elite writes, compiles, and runs the script on the fly.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- FAQ SECTION -->
+        <section id="faq" class="py-16 px-4 sm:px-6 max-w-3xl mx-auto border-t border-white/5">
+            <p class="mono text-[11px] tracking-[0.2em] text-amber-400 text-center mb-2">[ SUPPORT &amp; Q&amp;A ]</p>
+            <h2 class="text-3xl sm:text-4xl font-extrabold text-center mb-10">Frequently Asked Questions</h2>
+
+            <div class="space-y-3.5">
+                <details class="group lux-card rounded-xl p-5 cursor-pointer">
+                    <summary class="flex justify-between items-center font-bold text-sm sm:text-base text-white">
+                        <span>Payment ke baad Access Key &amp; App kaise milega?</span>
+                        <i data-lucide="chevron-down" class="w-4 h-4 text-amber-400 transition group-open:rotate-180"></i>
                     </summary>
-                    <div class="text-gray-400 mt-4 text-sm leading-relaxed border-t border-gray-800 pt-4">
-                        When you request a missing capability, Elite writes the required script, compiles it in runtime, and installs the module directly into its own architecture without manual intervention.
-                    </div>
+                    <p class="text-gray-400 text-sm mt-3.5 pt-3.5 border-t border-white/10 leading-relaxed">
+                        Website par UPI QR scan karke ya GPay/PhonePe/Paytm se pay karein. Payment hone ke baad apna 12-digit UTR number enter karein (ya payment screenshot lein) aur WhatsApp button par click kar dein — aapko turant APK / PC package aur Access Key mil jayegi.
+                    </p>
                 </details>
 
-                <details class="group glass-card p-6 rounded-xl cursor-pointer">
-                    <summary class="flex justify-between items-center font-bold text-base outline-none">
-                        <span>How is the software delivered?</span>
-                        <span class="transition group-open:rotate-180 text-cyan-400"><i data-lucide="chevron-down"></i></span>
+                <details class="group lux-card rounded-xl p-5 cursor-pointer">
+                    <summary class="flex justify-between items-center font-bold text-sm sm:text-base text-white">
+                        <span>Pro aur Elite mein kya difference hai?</span>
+                        <i data-lucide="chevron-down" class="w-4 h-4 text-emerald-400 transition group-open:rotate-180"></i>
                     </summary>
-                    <div class="text-gray-400 mt-4 text-sm leading-relaxed border-t border-gray-800 pt-4">
-                        Purchases are processed via WhatsApp where files (APK or PC executable package) and secure setup guides are transmitted instantly.
-                    </div>
+                    <p class="text-gray-400 text-sm mt-3.5 pt-3.5 border-t border-white/10 leading-relaxed">
+                        Pro mein core voice assistant, screen vision, aur WhatsApp/call automation milta hai. Elite mein Pro ke saare features ke saath Dynamic Self-Coding Engine, runtime script execution, aur priority updates milte hain.
+                    </p>
                 </details>
             </div>
         </section>
 
-        <!-- Footer -->
-        <footer class="border-t border-gray-900 bg-[#030305] py-12 text-center text-xs text-gray-500">
-            <h3 class="text-lg font-black text-white mb-4 mono tracking-widest">JARVISXALI</h3>
-            <p class="mb-2">© 2026 JARVIS Hub by Ali. All rights reserved.</p>
-            <p class="text-gray-600">Independent application. Not affiliated with Marvel, Disney, or Google LLC.</p>
+        <!-- FOOTER TRUST BAR -->
+        <footer class="border-t border-white/10 bg-black/60 py-8 px-4">
+            <div class="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-gray-400">
+                <div class="flex flex-wrap items-center justify-center gap-x-4 gap-y-1.5">
+                    <span class="flex items-center gap-1.5 text-gray-300"><i data-lucide="lock" class="w-3.5 h-3.5 text-emerald-400"></i> 100% Secure UPI</span>
+                    <span>•</span>
+                    <span>Fast Access Key Delivered on WhatsApp</span>
+                    <span>•</span>
+                    <span>24/7 Tech Support</span>
+                    <span>•</span>
+                    <span class="font-bold brand-grad">JARVIS AI</span>
+                </div>
+                <div class="text-gray-500 mono text-[11px]">© 2026 JARVISXALI</div>
+            </div>
         </footer>
     </div>
 
-    <!-- Scripts -->
+    <!-- ===== DYNAMIC UPI CHECKOUT MODAL ===== -->
+    <div id="upiModalBg" onclick="if(event.target===this)closeUpiModal()">
+        <div class="upi-modal">
+            <div class="flex items-center justify-between mb-4">
+                <div class="flex items-center gap-2">
+                    <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                    <h3 class="text-base sm:text-lg font-extrabold text-amber-300 tracking-wide">INSTANT UPI CHECKOUT</h3>
+                </div>
+                <button onclick="closeUpiModal()" class="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 text-white text-xs font-bold">✕</button>
+            </div>
+
+            <!-- Selected Edition & Price -->
+            <div class="rounded-xl bg-gradient-to-r from-amber-500/10 to-emerald-500/10 border border-emerald-400/35 px-4 py-3 mb-4 flex items-center justify-between">
+                <div>
+                    <div id="mEdition" class="text-sm font-extrabold text-white">Phone: ELITE EDITION</div>
+                    <div id="mPlan" class="text-xs mono text-emerald-300">Lifetime Access • Order #JX-0000</div>
+                </div>
+                <div id="mPrice" class="text-2xl font-black text-amber-300">₹1200</div>
+            </div>
+
+            <!-- Dynamic QR Code -->
+            <div class="text-center">
+                <div class="inline-block bg-white p-2.5 rounded-2xl shadow-[0_0_30px_rgba(245,196,81,0.2)]">
+                    <img id="mQrImg" src="" alt="Scan UPI QR" class="w-48 h-48 block rounded-lg">
+                </div>
+
+                <div class="flex items-center justify-center gap-2 mt-3 mb-3 text-xs text-gray-300">
+                    <span>UPI ID: <b id="mUpiId" class="text-amber-300 mono">alisheralam03@fam</b></span>
+                    <button id="copyBtn" onclick="copyUpi()" class="px-2.5 py-1 rounded-md bg-white/10 hover:bg-white/20 text-white font-bold text-[11px]">Copy</button>
+                </div>
+
+                <a id="mUpiLink" href="#" class="btn-lux block w-full py-3 rounded-xl text-xs mono tracking-wider uppercase mb-4">
+                    📱 PAY DIRECTLY VIA GPAY / PHONEPE / PAYTM
+                </a>
+            </div>
+
+            <!-- Post-Payment Proof Form -->
+            <div class="border-t border-white/10 pt-4 space-y-3">
+                <div class="text-xs text-emerald-200 bg-emerald-500/10 border border-emerald-400/30 rounded-xl p-3 leading-relaxed">
+                    <b class="text-amber-300">Payment ke baad:</b> Apna <b>12-digit UTR / Transaction ID</b> neeche daalein (ya payment success ka <b>Screenshot</b> lein) aur WhatsApp button par click karke bhej dein.
+                </div>
+
+                <div>
+                    <label class="block text-[10px] mono text-gray-400 mb-1 tracking-wider">YOUR NAME (OPTIONAL)</label>
+                    <input id="custName" type="text" placeholder="e.g. Rahul Kumar" class="w-full px-3.5 py-2.5 rounded-xl bg-black/60 border border-white/15 text-sm text-white focus:border-amber-400 outline-none">
+                </div>
+
+                <div>
+                    <label class="block text-[10px] mono text-gray-400 mb-1 tracking-wider">UTR / REF NUMBER (OPTIONAL IF ATTACHING SCREENSHOT)</label>
+                    <input id="custUtr" type="text" placeholder="Enter 12-digit UTR or leave blank for screenshot" class="w-full px-3.5 py-2.5 rounded-xl bg-black/60 border border-white/15 text-sm text-white focus:border-emerald-400 outline-none mono">
+                </div>
+
+                <button onclick="sendToWhatsApp()" class="btn-emerald-gold w-full py-3.5 rounded-xl text-xs mono tracking-wider uppercase flex items-center justify-center gap-2">
+                    💬 SEND SCREENSHOT / UTR ON WHATSAPP
+                </button>
+            </div>
+        </div>
+    </div>
+
     <script>
+        // ================= CONFIG (YAHAN APNA WHATSAPP NUMBER SET KARO) =================
+        const WHATSAPP_NUMBER = "917520408493";
+        const UPI_ID          = "alisheralam03@fam";
+        const PAYEE_NAME      = "Alisher Alam";
+        // ================================================================================
+
         lucide.createIcons();
 
-        // Pricing Tab Switcher
-        function switchTab(tab) {
-            const phoneGrid = document.getElementById('pricing-phone');
-            const pcGrid = document.getElementById('pricing-pc');
-            const btnPhone = document.getElementById('btn-phone');
-            const btnPc = document.getElementById('btn-pc');
+        const CATALOG = {
+            phone: {
+                label: "Phone",
+                pro:   { name: "PRO EDITION",   desc: "Essential AI assistant & Android OS control",      y1: 350,  life: 700,  preview: "pro(phone)/index.html" },
+                elite: { name: "ELITE EDITION", desc: "Autonomous self-coding & recursive automation",    y1: 650,  life: 1200, preview: "elite(phone)/orb.html" }
+            },
+            pc: {
+                label: "PC",
+                pro:   { name: "PRO EDITION",   desc: "Complete Windows desktop workspace integration",   y1: 800,  life: 1500, preview: "" },
+                elite: { name: "ELITE EDITION", desc: "Unrestricted terminal control & self-scripting",   y1: 1200, life: 2500, preview: "" }
+            }
+        };
 
-            if (tab === 'phone') {
-                phoneGrid.classList.remove('hidden');
-                phoneGrid.classList.add('grid');
-                pcGrid.classList.add('hidden');
-                pcGrid.classList.remove('grid');
+        let activePlatform = "phone";
+        let chosenPlan = { pro: "1year", elite: "lifetime" };
+        let currentOrder = null;
 
-                btnPhone.className = "px-8 py-3 rounded-lg text-xs font-mono font-bold bg-cyan-500 text-black transition-all shadow-lg";
-                btnPc.className = "px-8 py-3 rounded-lg text-xs font-mono font-bold text-gray-400 hover:text-white transition-all";
+        function renderPricing() {
+            const c = CATALOG[activePlatform];
+            document.getElementById("proTitle").textContent = `${c.label.toUpperCase()}: ${c.pro.name}`;
+            document.getElementById("proDesc").textContent = c.pro.desc;
+            document.getElementById("proPrice1").textContent = "₹" + c.pro.y1;
+            document.getElementById("proPriceLife").textContent = "₹" + c.pro.life;
+
+            document.getElementById("eliteTitle").textContent = `${c.label.toUpperCase()}: ${c.elite.name}`;
+            document.getElementById("eliteDesc").textContent = c.elite.desc;
+            document.getElementById("elitePrice1").textContent = "₹" + c.elite.y1;
+            document.getElementById("elitePriceLife").textContent = "₹" + c.elite.life;
+
+            const proPrev = document.getElementById("proPreviewBtn");
+            const elitePrev = document.getElementById("elitePreviewBtn");
+            proPrev.style.display = c.pro.preview ? "inline-block" : "none";
+            if (c.pro.preview) proPrev.href = c.pro.preview;
+            elitePrev.style.display = c.elite.preview ? "inline-block" : "none";
+            if (c.elite.preview) elitePrev.href = c.elite.preview;
+
+            const proAmt = chosenPlan.pro === "1year" ? c.pro.y1 : c.pro.life;
+            const eliteAmt = chosenPlan.elite === "1year" ? c.elite.y1 : c.elite.life;
+            document.getElementById("proPayBtnTxt").textContent = `PAY ₹${proAmt} WITH UPI`;
+            document.getElementById("elitePayBtnTxt").textContent = `PAY ₹${eliteAmt} WITH UPI`;
+
+            document.getElementById("proPlan1Btn").className = "plan-pill" + (chosenPlan.pro === "1year" ? " active-gold" : "");
+            document.getElementById("proPlanLifeBtn").className = "plan-pill" + (chosenPlan.pro === "lifetime" ? " active-gold" : "");
+            document.getElementById("elitePlan1Btn").className = "plan-pill" + (chosenPlan.elite === "1year" ? " active-emerald" : "");
+            document.getElementById("elitePlanLifeBtn").className = "plan-pill" + (chosenPlan.elite === "lifetime" ? " active-emerald" : "");
+        }
+
+        function switchPlatform(p) {
+            activePlatform = p;
+            const tp = document.getElementById("tabPhone");
+            const tc = document.getElementById("tabPc");
+            if (p === "phone") {
+                tp.className = "px-5 py-2.5 rounded-lg text-xs mono font-bold bg-gradient-to-r from-amber-400 to-emerald-400 text-black shadow-lg transition-all";
+                tc.className = "px-5 py-2.5 rounded-lg text-xs mono font-bold text-gray-400 hover:text-white transition-all";
             } else {
-                pcGrid.classList.remove('hidden');
-                pcGrid.classList.add('grid');
-                phoneGrid.classList.add('hidden');
-                phoneGrid.classList.remove('grid');
-
-                btnPc.className = "px-8 py-3 rounded-lg text-xs font-mono font-bold bg-cyan-500 text-black transition-all shadow-lg";
-                btnPhone.className = "px-8 py-3 rounded-lg text-xs font-mono font-bold text-gray-400 hover:text-white transition-all";
+                tc.className = "px-5 py-2.5 rounded-lg text-xs mono font-bold bg-gradient-to-r from-amber-400 to-emerald-400 text-black shadow-lg transition-all";
+                tp.className = "px-5 py-2.5 rounded-lg text-xs mono font-bold text-gray-400 hover:text-white transition-all";
             }
+            renderPricing();
         }
 
-        // Multi-Agent Cursors Simulation Engine
-        const cursorContainer = document.getElementById('cursor-container');
-        const agentNames = ['Agent-Alpha', 'Dev-Bot', 'Ali-Studio', 'Jarvis-Core', 'Node-7', 'Sync-Bot', 'UI-Builder'];
-        const agentColors = ['#06b6d4', '#10b981', '#3b82f6', '#f59e0b', '#ec4899', '#8b5cf6'];
+        function selectPlan(tier, plan) {
+            chosenPlan[tier] = plan;
+            renderPricing();
+        }
 
-        const cursors = Array.from({ length: 8 }, (_, i) => {
-            const el = document.createElement('div');
-            el.className = 'sim-cursor flex items-center gap-1.5';
-            const color = agentColors[i % agentColors.length];
-            el.innerHTML = `
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="${color}" stroke="#000" stroke-width="1.5">
-                    <polygon points="5 3 19 12 12 14 9 21 5 3"></polygon>
-                </svg>
-                <span style="background:${color}; color:#000; font-size:10px; font-family:monospace; padding:1px 6px; border-radius:4px; font-weight:bold; box-shadow:0 2px 10px rgba(0,0,0,0.5);">${agentNames[i % agentNames.length]}</span>
-            `;
-            cursorContainer.appendChild(el);
-            return {
-                element: el,
-                x: Math.random() * window.innerWidth,
-                y: Math.random() * window.innerHeight,
-                targetX: Math.random() * window.innerWidth,
-                targetY: Math.random() * window.innerHeight,
-                speed: 0.02 + Math.random() * 0.03
-            };
-        });
+        function openCheckout(tier) {
+            const c = CATALOG[activePlatform];
+            const item = c[tier];
+            const isLife = chosenPlan[tier] === "lifetime";
+            const amt = isLife ? item.life : item.y1;
+            const planLabel = isLife ? "Lifetime Access" : "1 Year Plan";
+            const editionLabel = `${c.label}: JARVIS ${tier.toUpperCase()}`;
+            const orderId = "JX-" + Math.random().toString(36).substring(2, 7).toUpperCase();
 
-        function updateCursors() {
-            cursors.forEach(c => {
-                c.x += (c.targetX - c.x) * c.speed;
-                c.y += (c.targetY - c.y) * c.speed;
+            currentOrder = { edition: editionLabel, plan: planLabel, amount: amt, orderId: orderId };
 
-                if (Math.abs(c.targetX - c.x) < 50 && Math.abs(c.targetY - c.y) < 50) {
-                    c.targetX = Math.random() * window.innerWidth;
-                    c.targetY = Math.random() * window.innerHeight;
-                }
+            const note = `${editionLabel} (${planLabel}) ${orderId}`;
+            const upiUri = `upi://pay?pa=${encodeURIComponent(UPI_ID)}&pn=${encodeURIComponent(PAYEE_NAME)}&am=${amt}&cu=INR&tn=${encodeURIComponent(note)}`;
 
-                c.element.style.transform = `translate(${c.x}px, ${c.y}px)`;
+            document.getElementById("mEdition").textContent = editionLabel;
+            document.getElementById("mPlan").textContent = `${planLabel} • Order #${orderId}`;
+            document.getElementById("mPrice").textContent = "₹" + amt;
+            document.getElementById("mUpiId").textContent = UPI_ID;
+            document.getElementById("mQrImg").src =
+                "https://api.qrserver.com/v1/create-qr-code/?size=240x240&margin=6&data=" + encodeURIComponent(upiUri);
+            document.getElementById("mUpiLink").href = upiUri;
+            document.getElementById("custUtr").value = "";
+
+            document.getElementById("upiModalBg").classList.add("open");
+        }
+
+        function closeUpiModal() {
+            document.getElementById("upiModalBg").classList.remove("open");
+        }
+
+        function copyUpi() {
+            navigator.clipboard.writeText(UPI_ID);
+            const b = document.getElementById("copyBtn");
+            b.textContent = "Copied ✓";
+            setTimeout(() => b.textContent = "Copy", 2000);
+        }
+
+        function sendToWhatsApp() {
+            if (!currentOrder) return;
+            const name = document.getElementById("custName").value.trim() || "Customer";
+            const utr  = document.getElementById("custUtr").value.trim();
+            const proof = utr ? `🔢 *UTR / Ref ID:* ${utr}` : `📸 *Payment Proof:* Attaching Screenshot`;
+
+            const msg =
+                `✅ *NEW JARVIS PAYMENT*\n` +
+                `━━━━━━━━━━━━━━━━━━\n` +
+                `🆔 *Order ID:* ${currentOrder.orderId}\n` +
+                `👤 *Name:* ${name}\n` +
+                `📦 *Edition:* ${currentOrder.edition}\n` +
+                `⏳ *Plan:* ${currentOrder.plan}\n` +
+                `💰 *Amount Paid:* ₹${currentOrder.amount}\n` +
+                `🏦 *UPI ID:* ${UPI_ID}\n` +
+                `${proof}\n` +
+                `━━━━━━━━━━━━━━━━━━\n` +
+                `Please verify my payment & send my Access Key / setup link.`;
+
+            window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`, "_blank", "noopener");
+        }
+
+        // Subtle 3D Mouse Tilt on Hero Devices
+        const stage = document.getElementById("heroStage3D");
+        if (stage && window.innerWidth > 900) {
+            document.addEventListener("mousemove", (e) => {
+                const x = (e.clientX / window.innerWidth - 0.5) * 10;
+                const y = (e.clientY / window.innerHeight - 0.5) * -10;
+                stage.style.transform = `rotateY(${x}deg) rotateX(${y}deg)`;
             });
-            requestAnimationFrame(updateCursors);
         }
-        updateCursors();
 
-        // Background Canvas Grid Pattern
-        const canvas = document.getElementById('sim-canvas');
-        const ctx = canvas.getContext('2d');
-
-        function resizeCanvas() {
-            canvas.width = window.innerWidth;
-            canvas.height = window.innerHeight;
-        }
-        window.addEventListener('resize', resizeCanvas);
-        resizeCanvas();
-
-        function drawGrid() {
-            ctx.clearRect(0, 0, canvas.width, canvas.height);
-            ctx.strokeStyle = 'rgba(255, 255, 255, 0.03)';
-            ctx.lineWidth = 1;
-
-            const gridSize = 40;
-            for (let x = 0; x < canvas.width; x += gridSize) {
-                ctx.beginPath();
-                ctx.moveTo(x, 0);
-                ctx.lineTo(x, canvas.height);
-                ctx.stroke();
-            }
-            for (let y = 0; y < canvas.height; y += gridSize) {
-                ctx.beginPath();
-                ctx.moveTo(0, y);
-                ctx.lineTo(canvas.width, y);
-                ctx.stroke();
-            }
-        }
-        drawGrid();
-
-        // GSAP Assembly Animation
+        // GSAP Entrance
         gsap.registerPlugin(ScrollTrigger);
+        gsap.to(".hero-reveal", { opacity: 1, y: 0, duration: 1.0, stagger: 0.15, ease: "power3.out", delay: 0.1 });
 
-        gsap.to(".hero-text", {
-            opacity: 1,
-            y: 0,
-            duration: 1.5,
-            ease: "power3.out",
-            delay: 0.2
-        });
-
-        gsap.utils.toArray('.glass-card').forEach((card) => {
-            gsap.fromTo(card,
-                { opacity: 0, y: 50, scale: 0.95 },
-                {
-                    opacity: 1,
-                    y: 0,
-                    scale: 1,
-                    duration: 1,
-                    ease: "power3.out",
-                    scrollTrigger: {
-                        trigger: card,
-                        start: "top 85%",
-                        toggleActions: "play none none reverse"
-                    }
-                }
-            );
-        });
+        renderPricing();
     </script>
 </body>
 </html>
